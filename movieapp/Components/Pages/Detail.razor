@@ -1,0 +1,70 @@
+﻿@page "/movie/{Id:int}"
+@rendermode InteractiveServer
+@inject AppDbContext Db
+@inject NavigationManager Nav
+
+@if (movie == null)
+{
+    <p style="color:#888">Movie not found.</p>
+}
+else
+{
+    <div class="detail-container">
+        <div class="detail-poster">
+            <span class="detail-emoji">🎬</span>
+        </div>
+
+        <div class="detail-info">
+            <div class="detail-header">
+                <h1 class="detail-title">@movie.Title</h1>
+                <span class="movie-genre">@movie.Genre</span>
+            </div>
+
+            <div class="detail-meta">
+                <div class="meta-item">
+                    <span class="meta-label">Year</span>
+                    <span class="meta-value">@movie.Year</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">Rating</span>
+                    <span class="meta-value">
+                        @for (int i = 1; i <= 5; i++)
+                        {
+                            <span class="star @(i <= movie.Rating ? "filled" : "")">★</span>
+                        }
+                    </span>
+                </div>
+            </div>
+
+            <div class="detail-description">
+                <h3>Overview</h3>
+                <p>@movie.Description</p>
+            </div>
+
+            <div class="detail-actions">
+                <a href="/edit/@movie.Id" class="btn-submit">✏️ Edit Movie</a>
+                <button class="btn-delete-lg" @onclick="Delete">🗑 Delete Movie</button>
+                <a href="/" class="btn-cancel">← Back</a>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    Movie? movie;
+
+    protected override void OnParametersSet()
+    {
+        movie = Db.Movies.Find(Id);
+    }
+
+    void Delete()
+    {
+        if (movie == null) return;
+        Db.Movies.Remove(movie);
+        Db.SaveChanges();
+        Nav.NavigateTo("/");
+    }
+}

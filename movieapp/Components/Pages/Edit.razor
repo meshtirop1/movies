@@ -1,0 +1,108 @@
+﻿@page "/edit/{Id:int}"
+@rendermode InteractiveServer
+@inject AppDbContext Db
+@inject NavigationManager Nav
+
+<div class="page-header">
+    <h1>Edit Movie</h1>
+    <p>Update your review</p>
+</div>
+
+@if (movie == null)
+{
+    <p style="color:#888">Movie not found.</p>
+}
+else
+{
+    <div class="form-card">
+        <div class="form-group">
+            <label>Movie Title</label>
+            <input type="text" @bind="movie.Title" placeholder="e.g. The Matrix" />
+        </div>
+
+        <div class="form-group">
+            <label>Genre</label>
+            <select @bind="movie.Genre">
+                <option value="">-- Select Genre --</option>
+                <option>Action</option>
+                <option>Comedy</option>
+                <option>Drama</option>
+                <option>Sci-Fi</option>
+                <option>Thriller</option>
+                <option>Horror</option>
+                <option>Crime</option>
+                <option>Romance</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Year</label>
+            <input type="number" @bind="movie.Year" placeholder="e.g. 1999" min="1900" max="2025" />
+        </div>
+
+        <div class="form-group">
+            <label>Your Rating</label>
+            <div class="star-picker">
+                @for (int i = 1; i <= 5; i++)
+                {
+                    var score = i;
+                    <span class="star-pick @(score <= movie.Rating ? "filled" : "")"
+                          @onclick="() => movie.Rating = score">★</span>
+                }
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Description</label>
+            <textarea @bind="movie.Description" placeholder="What did you think of the movie?" rows="4"></textarea>
+        </div>
+
+        @if (!string.IsNullOrEmpty(errorMessage))
+        {
+            <p class="error-msg">⚠️ @errorMessage</p>
+        }
+
+        <div class="form-actions">
+            <button class="btn-submit" @onclick="Save">💾 Save Changes</button>
+            <a href="/" class="btn-cancel">Cancel</a>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    Movie? movie;
+    string errorMessage = "";
+
+    protected override void OnParametersSet()
+    {
+        movie = Db.Movies.Find(Id);
+    }
+
+    void Save()
+    {
+        if (movie == null) return;
+
+        if (string.IsNullOrWhiteSpace(movie.Title))
+        {
+            errorMessage = "Please enter a movie title.";
+            return;
+        }
+        if (string.IsNullOrWhiteSpace(movie.Genre))
+        {
+            errorMessage = "Please select a genre.";
+            return;
+        }
+        if (movie.Rating == 0)
+        {
+            errorMessage = "Please select a rating.";
+            return;
+        }
+
+        errorMessage = "";
+        Db.Movies.Update(movie);
+        Db.SaveChanges();
+        Nav.NavigateTo("/");
+    }
+}

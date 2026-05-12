@@ -1,0 +1,6 @@
+﻿@page "/logout"
+
+<form method="post" action="/auth/logout" style="display:inline;">
+    <AntiforgeryToken />
+    <button type="submit" class="nav-logout-btn">Logout</button>
+</form>

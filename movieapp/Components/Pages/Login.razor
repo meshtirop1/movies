@@ -1,0 +1,35 @@
+﻿@page "/login"
+@inject NavigationManager Nav
+
+<div class="page-header">
+    <h1>Welcome Back</h1>
+    <p>Sign in to your account</p>
+</div>
+
+@if (Nav.Uri.Contains("error=true"))
+{
+    <p class="error-msg">⚠️ Invalid email or password.</p>
+}
+
+@if (Nav.Uri.Contains("registered=true"))
+{
+    <p class="success-msg">✅ Account created! Please sign in.</p>
+}
+
+<div class="form-card">
+    <form method="post" action="/auth/login">
+        <AntiforgeryToken />
+        <div class="form-group">
+            <label>Email</label>
+            <input type="email" name="email" placeholder="you@example.com" required />
+        </div>
+        <div class="form-group">
+            <label>Password</label>
+            <input type="password" name="password" placeholder="Your password" required />
+        </div>
+        <button type="submit" class="btn-submit">Sign In</button>
+        <p class="form-footer">
+            Don't have an account? <a href="/register">Create one</a>
+        </p>
+    </form>
+</div>

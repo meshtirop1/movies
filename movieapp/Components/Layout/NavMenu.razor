@@ -1,0 +1,36 @@
+﻿@rendermode InteractiveServer
+@inject AuthenticationStateProvider AuthStateProvider
+@inject NavigationManager Nav
+@inject SignInManager<AppUser> SignInManager
+@using Microsoft.AspNetCore.Identity
+@using movieapp
+
+<nav class="navbar">
+    <div class="nav-container">
+        <a href="/" class="nav-brand">🎬 MovieHub</a>
+
+        <div class="nav-links">
+            <NavLink href="/" Match="NavLinkMatch.All">Home</NavLink>
+
+            <AuthorizeView>
+                <Authorized>
+                    <NavLink href="/add">Add Movie</NavLink>
+                    <span class="nav-user">👤 @context.User.Identity!.Name</span>
+                    <button class="nav-logout" @onclick="Logout">Logout</button>
+                </Authorized>
+                <NotAuthorized>
+                    <NavLink href="/login">Login</NavLink>
+                    <NavLink href="/register">Register</NavLink>
+                </NotAuthorized>
+            </AuthorizeView>
+        </div>
+    </div>
+</nav>
+
+@code {
+    async Task Logout()
+    {
+        await SignInManager.SignOutAsync();
+        Nav.NavigateTo("/login", forceLoad: true);
+    }
+}

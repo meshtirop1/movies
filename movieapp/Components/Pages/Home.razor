@@ -1,0 +1,95 @@
+﻿@page "/"
+@rendermode InteractiveServer
+@inject AppDbContext Db
+@inject NavigationManager Nav
+
+<div class="page-header">
+    <h1>Popular Movies</h1>
+    <p>Discover and review your favorite films</p>
+</div>
+
+<div class="search-bar">
+    <input type="text" @bind="searchText" @bind:event="oninput" placeholder="🔍 Search movies..." />
+    <select @bind="selectedGenre" @bind:event="oninput">
+        <option value="">All Genres</option>
+        <option>Action</option>
+        <option>Comedy</option>
+        <option>Drama</option>
+        <option>Sci-Fi</option>
+        <option>Thriller</option>
+        <option>Horror</option>
+        <option>Crime</option>
+        <option>Romance</option>
+    </select>
+</div>
+
+@if (FilteredMovies.Count == 0)
+{
+    <div class="empty-state">
+        @if (Movies.Count == 0)
+        {
+            <p>🎬 No movies yet!</p>
+            <a href="/add">Add your first movie</a>
+        }
+        else
+        {
+            <p>😕 No movies match your search.</p>
+        }
+    </div>
+}
+else
+{
+    <p class="results-count">@FilteredMovies.Count movie(s) found</p>
+    <div class="movies-grid">
+        @foreach (var movie in FilteredMovies)
+        {
+            <div class="movie-card" @onclick="@(() => Nav.NavigateTo("/movie/" + movie.Id))">
+                <div class="movie-poster">
+                    <span class="movie-emoji">🎬</span>
+                </div>
+                <div class="movie-info">
+                    <h3 class="movie-title">@movie.Title</h3>
+                    <div class="movie-meta">
+                        <span class="movie-genre">@movie.Genre</span>
+                        <span class="movie-year">@movie.Year</span>
+                    </div>
+                    <div class="movie-rating">
+                        @for (int i = 1; i <= 5; i++)
+                        {
+                            <span class="star @(i <= movie.Rating ? "filled" : "")">★</span>
+                        }
+                    </div>
+                    <p class="movie-description">@movie.Description</p>
+                    <div class="card-actions" @onclick:stopPropagation="true">
+                        <a href="/edit/@movie.Id" class="btn-edit">✏️ Edit</a>
+                        <button class="btn-delete" @onclick="() => Delete(movie)">🗑 Delete</button>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@code {
+    List<Movie> Movies = new();
+    string searchText = "";
+    string selectedGenre = "";
+
+    List<Movie> FilteredMovies => Movies
+        .Where(m => string.IsNullOrEmpty(searchText) ||
+                    m.Title.Contains(searchText, StringComparison.OrdinalIgnoreCase))
+        .Where(m => string.IsNullOrEmpty(selectedGenre) || m.Genre == selectedGenre)
+        .ToList();
+
+    protected override void OnInitialized()
+    {
+        Movies = Db.Movies.ToList();
+    }
+
+    void Delete(Movie movie)
+    {
+        Db.Movies.Remove(movie);
+        Db.SaveChanges();
+        Movies = Db.Movies.ToList();
+    }
+}
